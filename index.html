@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mini Block Blast Mobile</title>
+
+<style>
+body{
+    margin:0;
+    background:#0f172a;
+    font-family:Arial, sans-serif;
+    text-align:center;
+    color:white;
+    overflow:hidden;
+}
+
+h2{
+    margin:10px 0;
+}
+
+#info{
+    display:flex;
+    justify-content:space-around;
+    font-size:14px;
+    margin-bottom:5px;
+}
+
+#gameArea{
+    width:95vw;
+    height:70vh;
+    margin:auto;
+    background:#1e293b;
+    position:relative;
+    overflow:hidden;
+    border-radius:15px;
+    border:3px solid #3b82f6;
+}
+
+.block{
+    width:40px;
+    height:40px;
+    position:absolute;
+    border-radius:8px;
+}
+
+button{
+    margin-top:10px;
+    padding:10px 20px;
+    border:none;
+    border-radius:10px;
+    background:#3b82f6;
+    color:white;
+    font-size:16px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Mini Block Blast</h2>
+
+<div id="info">
+    <div>Score: <span id="score">0</span></div>
+    <div>Time: <span id="time">120</span>s</div>
+    <div>Level: <span id="level">1</span></div>
+</div>
+
+<div id="gameArea"></div>
+
+<button onclick="startGame()">Start</button>
+
+<script>
+let score = 0;
+let timeLeft = 120;
+let spawnInterval = 1000;
+let fallSpeed = 2;
+let level = 1;
+
+let spawnTimer;
+let countdown;
+let speedUp;
+
+const gameArea = document.getElementById("gameArea");
+
+function createBlock(){
+    const block = document.createElement("div");
+    block.classList.add("block");
+
+    block.style.background =
+        "hsl(" + Math.random()*360 + ",70%,60%)";
+
+    block.style.left =
+        Math.random()*(gameArea.clientWidth-40) + "px";
+
+    block.style.top = "0px";
+
+    gameArea.appendChild(block);
+
+    let fall = setInterval(()=>{
+        let currentTop = parseInt(block.style.top);
+        block.style.top = (currentTop + fallSpeed) + "px";
+
+        // GAME OVER kapag umabot sa taas ang mga nakasalansan
+        if(currentTop >= gameArea.clientHeight - 40){
+            clearInterval(fall);
+
+            if(gameArea.childElementCount > 40){
+                endGame("GAME OVER! Napuno ang area!");
+            }
+        }
+    },30);
+
+    block.addEventListener("click", ()=>{
+        score += 10;
+        document.getElementById("score").innerText = score;
+        block.remove();
+    });
+}
+
+function startGame(){
+    // reset
+    score = 0;
+    timeLeft = 120;
+    spawnInterval = 1000;
+    fallSpeed = 2;
+    level = 1;
+
+    document.getElementById("score").innerText = 0;
+    document.getElementById("time").innerText = 120;
+    document.getElementById("level").innerText = 1;
+
+    gameArea.innerHTML = "";
+
+    clearInterval(spawnTimer);
+    clearInterval(countdown);
+    clearInterval(speedUp);
+
+    spawnTimer = setInterval(createBlock, spawnInterval);
+
+    countdown = setInterval(()=>{
+        timeLeft--;
+        document.getElementById("time").innerText = timeLeft;
+
+        if(timeLeft <= 0){
+            endGame("TIME'S UP! 🎉");
+        }
+    },1000);
+
+    // PABILIS MODE
+    speedUp = setInterval(()=>{
+        fallSpeed += 0.5;
+        spawnInterval -= 100;
+        level++;
+
+        if(spawnInterval < 300){
+            spawnInterval = 300;
+        }
+
+        document.getElementById("level").innerText = level;
+
+        clearInterval(spawnTimer);
+        spawnTimer = setInterval(createBlock, spawnInterval);
+
+    },10000);
+}
+
+function endGame(message){
+    clearInterval(spawnTimer);
+    clearInterval(countdown);
+    clearInterval(speedUp);
+    alert(message + "\nFinal Score: " + score);
+}
+</script>
+
+</body>
+</html>
